@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 1: Authentication & Dual Security — SwiftPrime Topup REST API</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-brand" href="../index.html">SwiftPrime API Docs</a>
+    <a class="sb-link active" href="./01-authentication.html">Step 1: Authentication &amp; Dual Security</a>
+<a class="sb-link" href="./02-errors-and-rules.html">Step 2: HTTP Status Codes &amp; Validation Rules</a>
+<a class="sb-link" href="./03-wallet-balance.html">Step 3: View Wallet Balance &amp; Account</a>
+<a class="sb-link" href="./04-networks.html">Step 4: List Active Telecom Networks</a>
+<a class="sb-link" href="./05-data-pricing.html">Step 5: View Platform Data Pricing</a>
+<a class="sb-link" href="./06-buy-data.html">Step 6: Purchase Data Bundle</a>
+<a class="sb-link" href="./07-buy-airtime.html">Step 7: Purchase Airtime Recharge</a>
+<a class="sb-link" href="./08-transactions.html">Step 8: View Transactions &amp; Single Status</a>
+<a class="sb-link" href="./09-webhooks.html">Step 9: Webhook Setup, Testing &amp; Verification</a>
+<a class="sb-link" href="./10-code-examples.html">Step 10: Complete Integration &amp; Webhook Code Examples</a>
+
+    <div class="sb-sep"></div>
+    <a class="sb-link" href="../SwiftPrime-Topup-API-Documentation.pdf">Download Complete PDF</a>
+    <a class="sb-link" href="../openapi.yaml">OpenAPI 3.0 Spec</a>
+    <a class="sb-link" href="../postman_collection.json">Postman Collection</a>
+  </aside>
+  <main class="doc-card">
+    <span class="step-pill">Step 1 of 10</span>
+<h1 class="page-title">Authentication &amp; Request Headers</h1>
+<p>Every endpoint enforces <strong>dual verification</strong>: an active account <strong>API Key</strong> paired with the account's configured <strong>4–6 digit Transaction PIN</strong> (verified via bcrypt).</p>
+
+<table>
+  <thead>
+    <tr><th>Credential</th><th>Recommended Header</th><th>Fallback Headers / Parameters (Priority Order)</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>API Key</strong></td>
+      <td><code>Authorization: Bearer &lt;api_key&gt;</code></td>
+      <td><code>X-API-KEY</code> &rarr; <code>API-KEY</code> &rarr; <code>api_key</code> query/JSON/form param</td>
+    </tr>
+    <tr>
+      <td><strong>Transaction PIN</strong></td>
+      <td><code>X-TRANSACTION-PIN: 1234</code></td>
+      <td><code>X-PIN</code> &rarr; <code>transaction_pin</code> &rarr; <code>pin</code> query/JSON/form param</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>CORS &amp; Request Formats:</strong> Accepts JSON, <code>x-www-form-urlencoded</code>, or query parameters (JSON overrides form/query). <code>OPTIONS</code> returns <code>204 No Content</code> allowing <code>Content-Type, Authorization, X-API-KEY, API-KEY, X-TRANSACTION-PIN, X-PIN</code>.
+</div>
+
+<div class="two-col">
+  <div class="col-box">
+    <h4>Missing / Invalid API Key (<span class="badge-status st-err">401</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Unauthorized: Invalid or deactivated API key."
+}</pre>
+  </div>
+  <div class="col-box">
+    <h4>PIN Not Configured (<span class="badge-status st-warn">403</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Forbidden: Transaction PIN is not configured on this account. Please set your 4-digit transaction PIN first."
+}</pre>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="col-box">
+    <h4>Missing API Key (<span class="badge-status st-err">401</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Unauthorized: Missing API key. Provide via Authorization: Bearer &lt;key&gt;, X-API-KEY header, or api_key parameter."
+}</pre>
+  </div>
+  <div class="col-box">
+    <h4>Missing / Bad Transaction PIN (<span class="badge-status st-err">401</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Unauthorized: Invalid transaction PIN."
+}</pre>
+  </div>
+</div>
+    <div class="pager"><a href="../index.html">&larr; Documentation Home</a><a href="./02-errors-and-rules.html">Step 2: HTTP Status Codes &amp; Validation Rules &rarr;</a></div>
+  </main>
+</div>
+</body>
+</html>

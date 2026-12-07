@@ -1,0 +1,500 @@
+openapi: 3.0.3
+info:
+  title: SwiftPrime Topup REST API
+  version: 1.0.0
+  description: >
+    Merchant REST API for wallet balances, telecom networks, platform data bundle pricing,
+    instant data & airtime fulfillment, transaction lookup, and HMAC-SHA256 signed webhooks.
+    All endpoints require both a valid API Key and the account's Transaction PIN.
+servers:
+  - url: https://swiftprimetopup.name.ng
+    description: Production Server
+
+security:
+  - BearerApiKey: []
+    TransactionPinHeader: []
+
+components:
+  securitySchemes:
+    BearerApiKey:
+      type: http
+      scheme: bearer
+      description: Active user API Key (`Authorization: Bearer <key>`, `X-API-KEY`, or `api_key`)
+    XApiKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+    TransactionPinHeader:
+      type: apiKey
+      in: header
+      name: X-TRANSACTION-PIN
+      description: Required 4-6 digit Transaction PIN (alternative: `X-PIN`, `transaction_pin`, or `pin`)
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [status, message]
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Unauthorized: Invalid transaction PIN.
+    RefundedOrderError:
+      type: object
+      required: [status, message, reference, balance_after]
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Data delivery failed at provider. Wallet refunded.
+        reference:
+          type: string
+          example: SPT-DATA-9A1F3B8C20
+        balance_after:
+          type: string
+          example: "25450.00"
+
+  responses:
+    Unauthorized:
+      description: Missing/invalid API key or Transaction PIN
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ForbiddenNoPin:
+      description: Account has not configured a Transaction PIN
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            status: error
+            message: Forbidden: Transaction PIN is not configured on this account. Please set your 4-digit transaction PIN first.
+    InsufficientBalance:
+      description: Wallet balance lower than required amount
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            status: error
+            message: "Insufficient wallet balance. Required: ₦311.00, Available: ₦100.00"
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    MethodNotAllowed:
+      description: Expected POST request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            status: error
+            message: Method Not Allowed. Expected POST.
+    ProviderFailedRefunded:
+      description: Upstream fulfillment failed; wallet refunded automatically
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RefundedOrderError"
+
+paths:
+  /api/balance:
+    get:
+      tags: [Account]
+      summary: Get wallet balance & webhook status
+      description: Alias routes `/api/wallet` and `/api/user/wallet` behave identically (`GET` or `POST`).
+      responses:
+        "200":
+          description: Wallet retrieved
+          content:
+            application/json:
+              example:
+                status: success
+                message: Wallet balance retrieved successfully
+                data:
+                  username: merchant_user
+                  email: developer@example.com
+                  phone: "08012345678"
+                  wallet_balance: "25450.00"
+                  currency: NGN
+                  account_status: active
+                  webhook_configured: true
+                  webhook_url: https://merchant.example.com/webhooks/swiftprime
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenNoPin"
+
+  /api/networks:
+    get:
+      tags: [Catalog]
+      summary: List active telecom networks
+      responses:
+        "200":
+          description: Active networks
+          content:
+            application/json:
+              example:
+                status: success
+                count: 3
+                data:
+                  - network_id: 1
+                    network_name: MTN
+                    network_code: mtn
+                    status: active
+                    airtime_min: "50.00"
+                    airtime_max: "50000.00"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenNoPin"
+
+  /api/data/pricing:
+    get:
+      tags: [Catalog]
+      summary: List active data plans with platform pricing
+      description: Alias `/api/data/plans` (`GET` or `POST`). Exposes platform retail pricing only.
+      parameters:
+        - name: network_id
+          in: query
+          schema:
+            type: integer
+        - name: network
+          in: query
+          schema:
+            type: string
+            example: mtn
+        - name: plan_type
+          in: query
+          schema:
+            type: string
+            example: SME
+      responses:
+        "200":
+          description: Platform data plan list
+          content:
+            application/json:
+              example:
+                status: success
+                pricing_source: platform
+                count: 1
+                data:
+                  - plan_id: 14
+                    network_id: 1
+                    network_name: MTN
+                    plan_name: 1GB
+                    plan_type: SME
+                    price: "311.00"
+                    currency: NGN
+                    validity: 30 Days
+                    status: active
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenNoPin"
+
+  /api/data/buy:
+    post:
+      tags: [Orders]
+      summary: Purchase data bundle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [network_id, plan_id, phone]
+              properties:
+                network_id:
+                  type: integer
+                  example: 1
+                plan_id:
+                  type: integer
+                  example: 14
+                phone:
+                  type: string
+                  example: "08031234567"
+                request_id:
+                  type: string
+                  maxLength: 100
+                  example: ORD-20261207-001
+                webhook_url:
+                  type: string
+                  format: uri
+                  maxLength: 500
+      responses:
+        "200":
+          description: Purchase successful
+          content:
+            application/json:
+              example:
+                status: success
+                message: Data purchase processed successfully
+                data:
+                  reference: SPT-DATA-9A1F3B8C20
+                  request_id: ORD-20261207-001
+                  status: success
+                  network: MTN
+                  plan: 1GB SME
+                  phone: "08031234567"
+                  amount: "311.00"
+                  balance_after: "25139.00"
+                  webhook_dispatched: true
+                  date: "2026-12-07 13:45:12"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/InsufficientBalance"
+        "403":
+          $ref: "#/components/responses/ForbiddenNoPin"
+        "404":
+          description: Invalid or inactive plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "502":
+          $ref: "#/components/responses/ProviderFailedRefunded"
+
+  /api/airtime/buy:
+    post:
+      tags: [Orders]
+      summary: Purchase airtime recharge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [network_id, phone, amount]
+              properties:
+                network_id:
+                  type: integer
+                  example: 1
+                phone:
+                  type: string
+                  example: "08031234567"
+                amount:
+                  type: number
+                  minimum: 50
+                  maximum: 50000
+                  example: 500
+                request_id:
+                  type: string
+                  maxLength: 100
+                webhook_url:
+                  type: string
+                  format: uri
+      responses:
+        "200":
+          description: Airtime delivered
+          content:
+            application/json:
+              example:
+                status: success
+                message: Airtime recharge processed successfully
+                data:
+                  reference: SPT-AIR-4F8B1D2C90
+                  request_id: AIR-ORDER-991
+                  status: success
+                  network: MTN
+                  phone: "08031234567"
+                  amount: "500.00"
+                  balance_after: "24639.00"
+                  webhook_dispatched: true
+                  date: "2026-12-07 13:46:05"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/InsufficientBalance"
+        "403":
+          $ref: "#/components/responses/ForbiddenNoPin"
+        "404":
+          description: Invalid or inactive network
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "502":
+          $ref: "#/components/responses/ProviderFailedRefunded"
+
+  /api/transactions:
+    get:
+      tags: [Transactions]
+      summary: List paginated user transactions
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [success, pending, failed]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: recipient
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Transaction list
+          content:
+            application/json:
+              example:
+                status: success
+                pagination:
+                  total: 1
+                  page: 1
+                  limit: 20
+                  total_pages: 1
+                data:
+                  - reference: SPT-DATA-9A1F3B8C20
+                    type: data
+                    amount: "311.00"
+                    status: success
+                    recipient: "08031234567"
+                    description: "API Data Purchase: MTN 1GB SME for 08031234567"
+                    balance_before: "25450.00"
+                    balance_after: "25139.00"
+                    date: "2026-12-07 13:45:12"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenNoPin"
+
+  /api/transaction/{reference}:
+    get:
+      tags: [Transactions]
+      summary: Get single transaction by reference
+      description: Also available at `/api/transaction/status?reference=...` (`GET` or `POST`).
+      parameters:
+        - name: reference
+          in: path
+          required: true
+          schema:
+            type: string
+            example: SPT-DATA-9A1F3B8C20
+      responses:
+        "200":
+          description: Transaction details
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenNoPin"
+        "404":
+          description: Transaction not found
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/webhook:
+    get:
+      tags: [Webhooks]
+      summary: Get webhook URL, signing secret, events, and recent deliveries
+      responses:
+        "200":
+          description: Webhook configuration
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenNoPin"
+
+  /api/webhook/update:
+    post:
+      tags: [Webhooks]
+      summary: Set/clear webhook URL or rotate signing secret
+      description: Alias `/api/webhook/set`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                webhook_url:
+                  type: string
+                  example: https://merchant.example.com/webhooks/swiftprime
+                regenerate_secret:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: Webhook updated
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenNoPin"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/webhook/test:
+    post:
+      tags: [Webhooks]
+      summary: Dispatch signed webhook.test event
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                webhook_url:
+                  type: string
+                  format: uri
+      responses:
+        "200":
+          description: Test webhook delivered (HTTP 2xx)
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenNoPin"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "502":
+          description: Target receiver returned non-2xx or timed out

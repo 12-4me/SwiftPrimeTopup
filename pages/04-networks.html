@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 4: List Active Telecom Networks — SwiftPrime Topup REST API</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-brand" href="../index.html">SwiftPrime API Docs</a>
+    <a class="sb-link" href="./01-authentication.html">Step 1: Authentication &amp; Dual Security</a>
+<a class="sb-link" href="./02-errors-and-rules.html">Step 2: HTTP Status Codes &amp; Validation Rules</a>
+<a class="sb-link" href="./03-wallet-balance.html">Step 3: View Wallet Balance &amp; Account</a>
+<a class="sb-link active" href="./04-networks.html">Step 4: List Active Telecom Networks</a>
+<a class="sb-link" href="./05-data-pricing.html">Step 5: View Platform Data Pricing</a>
+<a class="sb-link" href="./06-buy-data.html">Step 6: Purchase Data Bundle</a>
+<a class="sb-link" href="./07-buy-airtime.html">Step 7: Purchase Airtime Recharge</a>
+<a class="sb-link" href="./08-transactions.html">Step 8: View Transactions &amp; Single Status</a>
+<a class="sb-link" href="./09-webhooks.html">Step 9: Webhook Setup, Testing &amp; Verification</a>
+<a class="sb-link" href="./10-code-examples.html">Step 10: Complete Integration &amp; Webhook Code Examples</a>
+
+    <div class="sb-sep"></div>
+    <a class="sb-link" href="../SwiftPrime-Topup-API-Documentation.pdf">Download Complete PDF</a>
+    <a class="sb-link" href="../openapi.yaml">OpenAPI 3.0 Spec</a>
+    <a class="sb-link" href="../postman_collection.json">Postman Collection</a>
+  </aside>
+  <main class="doc-card">
+    <span class="step-pill">Step 4 of 10</span>
+<h1 class="page-title">List Active Telecom Networks</h1>
+<div class="ep-bar">
+  <span class="method m-any">GET | POST</span>
+  <span class="ep-path">/api/networks</span>
+</div>
+<p>Returns all active telecom networks along with <code>network_id</code>, <code>network_name</code>, <code>network_code</code>, and per-order airtime limits (<code>airtime_min</code> / <code>airtime_max</code>). Internal upstream provider codes are hidden.</p>
+
+<div class="col-box">
+  <h4>Example cURL Request</h4>
+  <pre>curl -X GET https://swiftprimetopup.name.ng/api/networks \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "X-TRANSACTION-PIN: 1234"</pre>
+</div>
+
+<div class="two-col">
+  <div class="col-box">
+    <h4>Success Response (<span class="badge-status st-ok">200 OK</span>)</h4>
+    <pre>{
+  "status": "success",
+  "count": 3,
+  "data": [
+    {
+      "network_id": 1,
+      "network_name": "MTN",
+      "network_code": "mtn",
+      "status": "active",
+      "airtime_min": "50.00",
+      "airtime_max": "50000.00"
+    },
+    {
+      "network_id": 2,
+      "network_name": "GLO",
+      "network_code": "glo",
+      "status": "active",
+      "airtime_min": "50.00",
+      "airtime_max": "50000.00"
+    },
+    {
+      "network_id": 3,
+      "network_name": "AIRTEL",
+      "network_code": "airtel",
+      "status": "active",
+      "airtime_min": "50.00",
+      "airtime_max": "50000.00"
+    }
+  ]
+}</pre>
+  </div>
+  <div class="col-box">
+    <h4>Response Field Notes</h4>
+    <table>
+      <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>network_id</code></td><td>Required integer ID passed to <code>/api/data/buy</code> and <code>/api/airtime/buy</code>.</td></tr>
+        <tr><td><code>network_code</code></td><td>Lowercase slug accepted as <code>network</code> filter on <code>/api/data/pricing</code>.</td></tr>
+        <tr><td><code>airtime_min</code> / <code>max</code></td><td>Allowed NGN airtime range (<code>50.00</code> – <code>50000.00</code>).</td></tr>
+      </tbody>
+    </table>
+    <h4>Auth Error (<span class="badge-status st-err">401</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Unauthorized: Invalid transaction PIN."
+}</pre>
+  </div>
+</div>
+    <div class="pager"><a href="./03-wallet-balance.html">&larr; Step 3: View Wallet Balance &amp; Account</a><a href="./05-data-pricing.html">Step 5: View Platform Data Pricing &rarr;</a></div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 10: Complete Integration & Webhook Code Examples — SwiftPrime Topup REST API</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-brand" href="../index.html">SwiftPrime API Docs</a>
+    <a class="sb-link" href="./01-authentication.html">Step 1: Authentication &amp; Dual Security</a>
+<a class="sb-link" href="./02-errors-and-rules.html">Step 2: HTTP Status Codes &amp; Validation Rules</a>
+<a class="sb-link" href="./03-wallet-balance.html">Step 3: View Wallet Balance &amp; Account</a>
+<a class="sb-link" href="./04-networks.html">Step 4: List Active Telecom Networks</a>
+<a class="sb-link" href="./05-data-pricing.html">Step 5: View Platform Data Pricing</a>
+<a class="sb-link" href="./06-buy-data.html">Step 6: Purchase Data Bundle</a>
+<a class="sb-link" href="./07-buy-airtime.html">Step 7: Purchase Airtime Recharge</a>
+<a class="sb-link" href="./08-transactions.html">Step 8: View Transactions &amp; Single Status</a>
+<a class="sb-link" href="./09-webhooks.html">Step 9: Webhook Setup, Testing &amp; Verification</a>
+<a class="sb-link active" href="./10-code-examples.html">Step 10: Complete Integration &amp; Webhook Code Examples</a>
+
+    <div class="sb-sep"></div>
+    <a class="sb-link" href="../SwiftPrime-Topup-API-Documentation.pdf">Download Complete PDF</a>
+    <a class="sb-link" href="../openapi.yaml">OpenAPI 3.0 Spec</a>
+    <a class="sb-link" href="../postman_collection.json">Postman Collection</a>
+  </aside>
+  <main class="doc-card">
+    <span class="step-pill">Step 10 of 10</span>
+<h1 class="page-title">Code Examples (PHP, Node.js, Python &amp; cURL)</h1>
+
+<div class="two-col">
+  <div class="col-box">
+    <h4>PHP — Receiver Webhook Verification</h4>
+    <pre>&lt;?php
+$raw    = file_get_contents('php://input');
+$sig    = $_SERVER['HTTP_X_SWIFTPRIME_SIGNATURE'] ?? '';
+$secret = 'YOUR_WHSEC_SECRET';
+
+$expected = hash_hmac('sha256', $raw, $secret);
+if (!hash_equals($expected, strtolower(trim($sig)))) {
+    http_response_code(401);
+    exit('Invalid signature');
+}
+$payload = json_decode($raw, true);
+http_response_code(200);
+echo 'OK';</pre>
+  </div>
+  <div class="col-box">
+    <h4>Node.js (Express) — Webhook Verification</h4>
+    <pre>const crypto = require('crypto');
+
+app.post('/webhooks/swiftprime',
+  express.raw({ type: 'application/json' }),
+  (req, res) =&gt; {
+    const sig = (req.get('X-SwiftPrime-Signature') || '').toLowerCase();
+    const exp = crypto.createHmac('sha256', process.env.WHSEC)
+      .update(req.body).digest('hex');
+
+    if (sig.length !== exp.length ||
+        !crypto.timingSafeEqual(Buffer.from(exp), Buffer.from(sig))) {
+      return res.status(401).send('Invalid signature');
+    }
+    res.status(200).send('OK');
+  });</pre>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="col-box">
+    <h4>cURL — Purchase Data Bundle</h4>
+    <pre>curl -X POST https://swiftprimetopup.name.ng/api/data/buy \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "X-TRANSACTION-PIN: 1234" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "network_id": 1,
+    "plan_id": 14,
+    "phone": "08031234567",
+    "request_id": "ORD-20261207-001"
+  }'</pre>
+  </div>
+  <div class="col-box">
+    <h4>Python — Check Balance &amp; Buy Airtime</h4>
+    <pre>import requests
+
+HEADERS = {
+    "Authorization": "Bearer YOUR_API_KEY",
+    "X-TRANSACTION-PIN": "1234",
+}
+base = "https://swiftprimetopup.name.ng"
+
+bal = requests.get(f"{base}/api/balance", headers=HEADERS).json()
+air = requests.post(
+    f"{base}/api/airtime/buy",
+    headers=HEADERS,
+    json={"network_id": 1, "phone": "08031234567", "amount": 500},
+).json()</pre>
+  </div>
+</div>
+    <div class="pager"><a href="./09-webhooks.html">&larr; Step 9: Webhook Setup, Testing &amp; Verification</a><a href="../index.html">Back to Home &rarr;</a></div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 8: View Transactions & Single Status — SwiftPrime Topup REST API</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-brand" href="../index.html">SwiftPrime API Docs</a>
+    <a class="sb-link" href="./01-authentication.html">Step 1: Authentication &amp; Dual Security</a>
+<a class="sb-link" href="./02-errors-and-rules.html">Step 2: HTTP Status Codes &amp; Validation Rules</a>
+<a class="sb-link" href="./03-wallet-balance.html">Step 3: View Wallet Balance &amp; Account</a>
+<a class="sb-link" href="./04-networks.html">Step 4: List Active Telecom Networks</a>
+<a class="sb-link" href="./05-data-pricing.html">Step 5: View Platform Data Pricing</a>
+<a class="sb-link" href="./06-buy-data.html">Step 6: Purchase Data Bundle</a>
+<a class="sb-link" href="./07-buy-airtime.html">Step 7: Purchase Airtime Recharge</a>
+<a class="sb-link active" href="./08-transactions.html">Step 8: View Transactions &amp; Single Status</a>
+<a class="sb-link" href="./09-webhooks.html">Step 9: Webhook Setup, Testing &amp; Verification</a>
+<a class="sb-link" href="./10-code-examples.html">Step 10: Complete Integration &amp; Webhook Code Examples</a>
+
+    <div class="sb-sep"></div>
+    <a class="sb-link" href="../SwiftPrime-Topup-API-Documentation.pdf">Download Complete PDF</a>
+    <a class="sb-link" href="../openapi.yaml">OpenAPI 3.0 Spec</a>
+    <a class="sb-link" href="../postman_collection.json">Postman Collection</a>
+  </aside>
+  <main class="doc-card">
+    <span class="step-pill">Step 8 of 10</span>
+<h1 class="page-title">Transactions History &amp; Status Lookup</h1>
+
+<div class="ep-bar">
+  <span class="method m-any">GET | POST</span>
+  <span class="ep-path">/api/transactions</span>
+  <span style="color:var(--muted);font-size:12px;">Paginated list &bull; Filters: <code>type</code>, <code>status</code>, <code>search</code>, <code>recipient</code>, <code>from</code>, <code>to</code>, <code>page</code>, <code>limit</code> (1–100)</span>
+</div>
+
+<div class="ep-bar" style="margin-top:4px;">
+  <span class="method m-any">GET | POST</span>
+  <span class="ep-path">/api/transaction/{ref}</span>
+  <span style="color:var(--muted);font-size:12px;">Alias: <code>/api/transaction/status?reference={ref}</code></span>
+</div>
+
+<div class="two-col">
+  <div class="col-box">
+    <h4>Paginated List (<span class="badge-status st-ok">200 OK</span>)</h4>
+    <pre>{
+  "status": "success",
+  "pagination": {
+    "total": 42,
+    "page": 1,
+    "limit": 20,
+    "total_pages": 3
+  },
+  "data": [
+    {
+      "reference": "SPT-DATA-9A1F3B8C20",
+      "type": "data",
+      "amount": "311.00",
+      "status": "success",
+      "recipient": "08031234567",
+      "description": "API Data Purchase: MTN 1GB SME for 08031234567",
+      "balance_before": "25450.00",
+      "balance_after": "25139.00",
+      "date": "2026-12-07 13:45:12"
+    }
+  ]
+}</pre>
+  </div>
+  <div class="col-box">
+    <h4>Single Transaction (<span class="badge-status st-ok">200 OK</span>)</h4>
+    <pre>{
+  "status": "success",
+  "data": {
+    "reference": "SPT-DATA-9A1F3B8C20",
+    "type": "data",
+    "amount": "311.00",
+    "status": "success",
+    "recipient": "08031234567",
+    "description": "API Data Purchase: MTN 1GB SME for 08031234567",
+    "balance_before": "25450.00",
+    "balance_after": "25139.00",
+    "date": "2026-12-07 13:45:12"
+  }
+}</pre>
+    <h4>Not Found (<span class="badge-status st-err">404</span>) / Missing Ref (<span class="badge-status st-warn">422</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Transaction not found or does not belong to this account."
+}</pre>
+  </div>
+</div>
+    <div class="pager"><a href="./07-buy-airtime.html">&larr; Step 7: Purchase Airtime Recharge</a><a href="./09-webhooks.html">Step 9: Webhook Setup, Testing &amp; Verification &rarr;</a></div>
+  </main>
+</div>
+</body>
+</html>

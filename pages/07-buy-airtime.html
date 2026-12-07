@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 7: Purchase Airtime Recharge — SwiftPrime Topup REST API</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-brand" href="../index.html">SwiftPrime API Docs</a>
+    <a class="sb-link" href="./01-authentication.html">Step 1: Authentication &amp; Dual Security</a>
+<a class="sb-link" href="./02-errors-and-rules.html">Step 2: HTTP Status Codes &amp; Validation Rules</a>
+<a class="sb-link" href="./03-wallet-balance.html">Step 3: View Wallet Balance &amp; Account</a>
+<a class="sb-link" href="./04-networks.html">Step 4: List Active Telecom Networks</a>
+<a class="sb-link" href="./05-data-pricing.html">Step 5: View Platform Data Pricing</a>
+<a class="sb-link" href="./06-buy-data.html">Step 6: Purchase Data Bundle</a>
+<a class="sb-link active" href="./07-buy-airtime.html">Step 7: Purchase Airtime Recharge</a>
+<a class="sb-link" href="./08-transactions.html">Step 8: View Transactions &amp; Single Status</a>
+<a class="sb-link" href="./09-webhooks.html">Step 9: Webhook Setup, Testing &amp; Verification</a>
+<a class="sb-link" href="./10-code-examples.html">Step 10: Complete Integration &amp; Webhook Code Examples</a>
+
+    <div class="sb-sep"></div>
+    <a class="sb-link" href="../SwiftPrime-Topup-API-Documentation.pdf">Download Complete PDF</a>
+    <a class="sb-link" href="../openapi.yaml">OpenAPI 3.0 Spec</a>
+    <a class="sb-link" href="../postman_collection.json">Postman Collection</a>
+  </aside>
+  <main class="doc-card">
+    <span class="step-pill">Step 7 of 10</span>
+<h1 class="page-title">Purchase Airtime Recharge</h1>
+<div class="ep-bar">
+  <span class="method m-post">POST ONLY</span>
+  <span class="ep-path">/api/airtime/buy</span>
+</div>
+<p>Debits wallet balance for <code>amount</code> (<code>₦50</code> – <code>₦50,000</code>), fulfills live airtime top-up, and sends an outbound signed webhook.</p>
+
+<table>
+  <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>network_id</code></td><td>integer</td><td>Yes</td><td>Active <code>network_id</code> from <code>/api/networks</code></td></tr>
+    <tr><td><code>phone</code></td><td>string</td><td>Yes</td><td>11-digit Nigerian mobile number</td></tr>
+    <tr><td><code>amount</code></td><td>number</td><td>Yes</td><td>Amount in NGN between <code>50</code> and <code>50000</code></td></tr>
+    <tr><td><code>request_id</code></td><td>string</td><td>No</td><td>Custom merchant reference (alias <code>client_reference</code>, max 100 chars)</td></tr>
+    <tr><td><code>webhook_url</code></td><td>string</td><td>No</td><td>Per-order callback URL override (max 500 chars)</td></tr>
+  </tbody>
+</table>
+
+<div class="two-col">
+  <div class="col-box">
+    <h4>Success Response (<span class="badge-status st-ok">200 OK</span>)</h4>
+    <pre>{
+  "status": "success",
+  "message": "Airtime recharge processed successfully",
+  "data": {
+    "reference": "SPT-AIR-4F8B1D2C90",
+    "request_id": "AIR-ORDER-991",
+    "status": "success",
+    "network": "MTN",
+    "phone": "08031234567",
+    "amount": "500.00",
+    "balance_after": "24639.00",
+    "webhook_dispatched": true,
+    "date": "2026-12-07 13:46:05"
+  }
+}</pre>
+  </div>
+  <div class="col-box">
+    <h4>Validation Error (<span class="badge-status st-warn">422</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Missing or invalid fields: network_id, valid phone, and amount between ₦50 and ₦50,000 are required."
+}</pre>
+    <h4>Provider Failure + Auto Refund (<span class="badge-status st-err">502</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Airtime service temporarily unavailable. Wallet refunded.",
+  "reference": "SPT-AIR-4F8B1D2C90",
+  "balance_after": "25139.00"
+}</pre>
+  </div>
+</div>
+    <div class="pager"><a href="./06-buy-data.html">&larr; Step 6: Purchase Data Bundle</a><a href="./08-transactions.html">Step 8: View Transactions &amp; Single Status &rarr;</a></div>
+  </main>
+</div>
+</body>
+</html>

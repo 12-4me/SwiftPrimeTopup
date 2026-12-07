@@ -1,0 +1,169 @@
+{
+  "info": {
+    "name": "SwiftPrime Topup REST API",
+    "_postman_id": "9f6a0b31-58d8-4a47-bf2b-82d8f03e2f11",
+    "description": "Official merchant REST API collection for SwiftPrime Topup (API Key + Transaction PIN authenticated).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://swiftprimetopup.name.ng" },
+    { "key": "api_key", "value": "YOUR_API_KEY" },
+    { "key": "transaction_pin", "value": "1234" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{api_key}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Account & Catalog",
+      "item": [
+        {
+          "name": "View Wallet Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-TRANSACTION-PIN", "value": "{{transaction_pin}}" }
+            ],
+            "url": "{{base_url}}/api/balance"
+          }
+        },
+        {
+          "name": "List Active Networks",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-TRANSACTION-PIN", "value": "{{transaction_pin}}" }
+            ],
+            "url": "{{base_url}}/api/networks"
+          }
+        },
+        {
+          "name": "View Platform Data Pricing",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-TRANSACTION-PIN", "value": "{{transaction_pin}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/data/pricing?network=mtn&plan_type=SME",
+              "host": ["{{base_url}}"],
+              "path": ["api", "data", "pricing"],
+              "query": [
+                { "key": "network", "value": "mtn" },
+                { "key": "plan_type", "value": "SME" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. VTU Fulfillment",
+      "item": [
+        {
+          "name": "Purchase Data Bundle",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-TRANSACTION-PIN", "value": "{{transaction_pin}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"network_id\": 1,\n  \"plan_id\": 14,\n  \"phone\": \"08031234567\",\n  \"request_id\": \"ORD-20261207-001\"\n}"
+            },
+            "url": "{{base_url}}/api/data/buy"
+          }
+        },
+        {
+          "name": "Purchase Airtime",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-TRANSACTION-PIN", "value": "{{transaction_pin}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"network_id\": 1,\n  \"phone\": \"08031234567\",\n  \"amount\": 500,\n  \"request_id\": \"AIR-20261207-001\"\n}"
+            },
+            "url": "{{base_url}}/api/airtime/buy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Transactions",
+      "item": [
+        {
+          "name": "List Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-TRANSACTION-PIN", "value": "{{transaction_pin}}" }
+            ],
+            "url": "{{base_url}}/api/transactions?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Get Single Transaction Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-TRANSACTION-PIN", "value": "{{transaction_pin}}" }
+            ],
+            "url": "{{base_url}}/api/transaction/status?reference=SPT-DATA-9A1F3B8C20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Webhooks",
+      "item": [
+        {
+          "name": "Get Webhook Configuration & Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-TRANSACTION-PIN", "value": "{{transaction_pin}}" }
+            ],
+            "url": "{{base_url}}/api/webhook"
+          }
+        },
+        {
+          "name": "Update Webhook URL / Secret",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-TRANSACTION-PIN", "value": "{{transaction_pin}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"webhook_url\": \"https://merchant.example.com/webhooks/swiftprime\",\n  \"regenerate_secret\": false\n}"
+            },
+            "url": "{{base_url}}/api/webhook/update"
+          }
+        },
+        {
+          "name": "Send Test Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-TRANSACTION-PIN", "value": "{{transaction_pin}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{base_url}}/api/webhook/test"
+          }
+        }
+      ]
+    }
+  ]
+}

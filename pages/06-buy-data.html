@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 6: Purchase Data Bundle — SwiftPrime Topup REST API</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-brand" href="../index.html">SwiftPrime API Docs</a>
+    <a class="sb-link" href="./01-authentication.html">Step 1: Authentication &amp; Dual Security</a>
+<a class="sb-link" href="./02-errors-and-rules.html">Step 2: HTTP Status Codes &amp; Validation Rules</a>
+<a class="sb-link" href="./03-wallet-balance.html">Step 3: View Wallet Balance &amp; Account</a>
+<a class="sb-link" href="./04-networks.html">Step 4: List Active Telecom Networks</a>
+<a class="sb-link" href="./05-data-pricing.html">Step 5: View Platform Data Pricing</a>
+<a class="sb-link active" href="./06-buy-data.html">Step 6: Purchase Data Bundle</a>
+<a class="sb-link" href="./07-buy-airtime.html">Step 7: Purchase Airtime Recharge</a>
+<a class="sb-link" href="./08-transactions.html">Step 8: View Transactions &amp; Single Status</a>
+<a class="sb-link" href="./09-webhooks.html">Step 9: Webhook Setup, Testing &amp; Verification</a>
+<a class="sb-link" href="./10-code-examples.html">Step 10: Complete Integration &amp; Webhook Code Examples</a>
+
+    <div class="sb-sep"></div>
+    <a class="sb-link" href="../SwiftPrime-Topup-API-Documentation.pdf">Download Complete PDF</a>
+    <a class="sb-link" href="../openapi.yaml">OpenAPI 3.0 Spec</a>
+    <a class="sb-link" href="../postman_collection.json">Postman Collection</a>
+  </aside>
+  <main class="doc-card">
+    <span class="step-pill">Step 6 of 10</span>
+<h1 class="page-title">Purchase Data Bundle</h1>
+<div class="ep-bar">
+  <span class="method m-post">POST ONLY</span>
+  <span class="ep-path">/api/data/buy</span>
+</div>
+<p>Atomically debits the wallet for the selected plan's platform price, delivers the data bundle live, and fires an HMAC-SHA256 signed webhook. Automatically refunds wallet on provider failure.</p>
+
+<table>
+  <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>network_id</code></td><td>integer</td><td>Yes</td><td>Active <code>network_id</code> from <code>/api/networks</code></td></tr>
+    <tr><td><code>plan_id</code></td><td>integer</td><td>Yes</td><td>Active <code>plan_id</code> from <code>/api/data/pricing</code></td></tr>
+    <tr><td><code>phone</code></td><td>string</td><td>Yes</td><td>11-digit Nigerian mobile number</td></tr>
+    <tr><td><code>request_id</code></td><td>string</td><td>No</td><td>Custom merchant reference (alias <code>client_reference</code>, max 100 chars)</td></tr>
+    <tr><td><code>webhook_url</code></td><td>string</td><td>No</td><td>Per-order callback URL override (max 500 chars)</td></tr>
+  </tbody>
+</table>
+
+<div class="two-col">
+  <div class="col-box">
+    <h4>Success Response (<span class="badge-status st-ok">200 OK</span>)</h4>
+    <pre>{
+  "status": "success",
+  "message": "Data purchase processed successfully",
+  "data": {
+    "reference": "SPT-DATA-9A1F3B8C20",
+    "request_id": "ORD-20261207-001",
+    "status": "success",
+    "network": "MTN",
+    "plan": "1GB SME",
+    "phone": "08031234567",
+    "amount": "311.00",
+    "balance_after": "25139.00",
+    "webhook_dispatched": true,
+    "date": "2026-12-07 13:45:12"
+  }
+}</pre>
+  </div>
+  <div class="col-box">
+    <h4>Provider Error + Auto Refund (<span class="badge-status st-err">502</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Data delivery failed at provider. Wallet refunded.",
+  "reference": "SPT-DATA-9A1F3B8C20",
+  "balance_after": "25450.00"
+}</pre>
+    <h4>Low Balance (<span class="badge-status st-warn">402</span>) &amp; Missing Plan (<span class="badge-status st-err">404</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Insufficient wallet balance. Required: ₦311.00, Available: ₦100.00"
+}</pre>
+  </div>
+</div>
+    <div class="pager"><a href="./05-data-pricing.html">&larr; Step 5: View Platform Data Pricing</a><a href="./07-buy-airtime.html">Step 7: Purchase Airtime Recharge &rarr;</a></div>
+  </main>
+</div>
+</body>
+</html>

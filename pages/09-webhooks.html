@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 9: Webhook Setup, Testing & Verification — SwiftPrime Topup REST API</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-brand" href="../index.html">SwiftPrime API Docs</a>
+    <a class="sb-link" href="./01-authentication.html">Step 1: Authentication &amp; Dual Security</a>
+<a class="sb-link" href="./02-errors-and-rules.html">Step 2: HTTP Status Codes &amp; Validation Rules</a>
+<a class="sb-link" href="./03-wallet-balance.html">Step 3: View Wallet Balance &amp; Account</a>
+<a class="sb-link" href="./04-networks.html">Step 4: List Active Telecom Networks</a>
+<a class="sb-link" href="./05-data-pricing.html">Step 5: View Platform Data Pricing</a>
+<a class="sb-link" href="./06-buy-data.html">Step 6: Purchase Data Bundle</a>
+<a class="sb-link" href="./07-buy-airtime.html">Step 7: Purchase Airtime Recharge</a>
+<a class="sb-link" href="./08-transactions.html">Step 8: View Transactions &amp; Single Status</a>
+<a class="sb-link active" href="./09-webhooks.html">Step 9: Webhook Setup, Testing &amp; Verification</a>
+<a class="sb-link" href="./10-code-examples.html">Step 10: Complete Integration &amp; Webhook Code Examples</a>
+
+    <div class="sb-sep"></div>
+    <a class="sb-link" href="../SwiftPrime-Topup-API-Documentation.pdf">Download Complete PDF</a>
+    <a class="sb-link" href="../openapi.yaml">OpenAPI 3.0 Spec</a>
+    <a class="sb-link" href="../postman_collection.json">Postman Collection</a>
+  </aside>
+  <main class="doc-card">
+    <span class="step-pill">Step 9 of 10</span>
+<h1 class="page-title">Webhook Configuration, Testing &amp; Signing</h1>
+
+<table>
+  <thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><span class="method m-any">GET|POST</span> <code>/api/webhook</code></td><td>View configured <code>webhook_url</code>, <code>webhook_secret</code>, events, and last 15 delivery logs.</td></tr>
+    <tr><td><span class="method m-post">POST</span> <code>/api/webhook/update</code></td><td>Alias <code>/api/webhook/set</code> &bull; Set/clear (<code>""</code>) URL or pass <code>regenerate_secret: true</code> (blocks internal URLs with <code>422</code>).</td></tr>
+    <tr><td><span class="method m-post">POST</span> <code>/api/webhook/test</code></td><td>Send signed <code>webhook.test</code> POST event (returns <code>200</code> on <code>2xx</code>, <code>502</code> on target error, <code>422</code> if unconfigured).</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Supported Events:</strong> <code>transaction.success</code>, <code>transaction.pending</code>, <code>transaction.failed</code>, <code>transaction.refunded</code>, <code>wallet.funded</code>, <code>webhook.test</code>.<br>
+  <strong>Signature Headers:</strong> <code>X-SwiftPrime-Event</code>, <code>X-SwiftPrime-Signature</code> &amp; <code>X-Webhook-Signature</code> = hex <code>HMAC-SHA256(raw_json_body, webhook_secret)</code>.
+</div>
+
+<div class="two-col">
+  <div class="col-box">
+    <h4>Save Webhook (<span class="badge-status st-ok">200 OK</span>)</h4>
+    <pre>{
+  "status": "success",
+  "message": "Webhook URL updated successfully.",
+  "data": {
+    "webhook_url": "https://merchant.example.com/webhooks/swiftprime",
+    "webhook_secret": "whsec_91b7c2...",
+    "signature_header": "X-SwiftPrime-Signature",
+    "signature_algo": "HMAC-SHA256"
+  }
+}</pre>
+  </div>
+  <div class="col-box">
+    <h4>Outbound Delivery Envelope</h4>
+    <pre>{
+  "event": "transaction.success",
+  "timestamp": "2026-12-07T13:45:12+01:00",
+  "data": {
+    "reference": "SPT-DATA-9A1F3B8C20",
+    "type": "data",
+    "status": "success",
+    "amount": "311.00",
+    "balance_after": "25139.00",
+    "request_id": "ORD-20261207-001"
+  }
+}</pre>
+  </div>
+</div>
+    <div class="pager"><a href="./08-transactions.html">&larr; Step 8: View Transactions &amp; Single Status</a><a href="./10-code-examples.html">Step 10: Complete Integration &amp; Webhook Code Examples &rarr;</a></div>
+  </main>
+</div>
+</body>
+</html>

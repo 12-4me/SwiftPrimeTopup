@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 2: HTTP Status Codes & Validation Rules — SwiftPrime Topup REST API</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-brand" href="../index.html">SwiftPrime API Docs</a>
+    <a class="sb-link" href="./01-authentication.html">Step 1: Authentication &amp; Dual Security</a>
+<a class="sb-link active" href="./02-errors-and-rules.html">Step 2: HTTP Status Codes &amp; Validation Rules</a>
+<a class="sb-link" href="./03-wallet-balance.html">Step 3: View Wallet Balance &amp; Account</a>
+<a class="sb-link" href="./04-networks.html">Step 4: List Active Telecom Networks</a>
+<a class="sb-link" href="./05-data-pricing.html">Step 5: View Platform Data Pricing</a>
+<a class="sb-link" href="./06-buy-data.html">Step 6: Purchase Data Bundle</a>
+<a class="sb-link" href="./07-buy-airtime.html">Step 7: Purchase Airtime Recharge</a>
+<a class="sb-link" href="./08-transactions.html">Step 8: View Transactions &amp; Single Status</a>
+<a class="sb-link" href="./09-webhooks.html">Step 9: Webhook Setup, Testing &amp; Verification</a>
+<a class="sb-link" href="./10-code-examples.html">Step 10: Complete Integration &amp; Webhook Code Examples</a>
+
+    <div class="sb-sep"></div>
+    <a class="sb-link" href="../SwiftPrime-Topup-API-Documentation.pdf">Download Complete PDF</a>
+    <a class="sb-link" href="../openapi.yaml">OpenAPI 3.0 Spec</a>
+    <a class="sb-link" href="../postman_collection.json">Postman Collection</a>
+  </aside>
+  <main class="doc-card">
+    <span class="step-pill">Step 2 of 10</span>
+<h1 class="page-title">HTTP Status Codes, Errors &amp; Validation Rules</h1>
+<p>Success payloads return HTTP <code>200</code> with <code>"status": "success"</code>. All errors return <code>"status": "error"</code> and a clear <code>"message"</code>.</p>
+
+<table>
+  <thead>
+    <tr><th>HTTP Status</th><th>Condition</th><th>Meaning &amp; Automatic Behavior</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><span class="badge-status st-ok">200 OK</span></td><td>Succeeded</td><td>Operation completed; payload inside <code>data</code>.</td></tr>
+    <tr><td><span class="badge-status st-ok">204 No Content</span></td><td>CORS Preflight</td><td>Returned on <code>OPTIONS</code> requests.</td></tr>
+    <tr><td><span class="badge-status st-err">401 Unauthorized</span></td><td>Auth failed</td><td>Missing/invalid/deactivated API key or wrong 4–6 digit PIN.</td></tr>
+    <tr><td><span class="badge-status st-warn">402 Payment Required</span></td><td>Low balance</td><td><code>"Insufficient wallet balance. Required: ₦..., Available: ₦..."</code></td></tr>
+    <tr><td><span class="badge-status st-err">403 Forbidden</span></td><td>No PIN set</td><td>User has not configured a Transaction PIN in dashboard/profile.</td></tr>
+    <tr><td><span class="badge-status st-err">404 Not Found</span></td><td>Resource missing</td><td>Inactive/unknown <code>plan_id</code>, <code>network_id</code>, or transaction reference.</td></tr>
+    <tr><td><span class="badge-status st-err">405 Method Not Allowed</span></td><td>Wrong HTTP verb</td><td>Sending <code>GET</code> to <code>POST</code>-only buy or webhook write routes.</td></tr>
+    <tr><td><span class="badge-status st-warn">422 Unprocessable</span></td><td>Validation failed</td><td>Missing field, invalid phone, airtime outside ₦50–₦50,000, or bad URL.</td></tr>
+    <tr><td><span class="badge-status st-err">500 Server Error</span></td><td>System error</td><td>Invalid configured plan price or database error.</td></tr>
+    <tr><td><span class="badge-status st-err">502 Bad Gateway</span></td><td>Upstream failure</td><td>Order failed upstream &rarr; <strong>wallet refunded automatically</strong> (returns <code>balance_after</code>) or test webhook failed.</td></tr>
+    <tr><td><span class="badge-status st-warn">503 Unavailable</span></td><td>Unmapped plan</td><td><code>"This data plan is currently unavailable."</code></td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Phone Normalization &amp; Wallet Locks:</strong> Numbers strip non-digits and auto-convert <code>23480...</code> or <code>80...</code> to 11-digit format matching <code>/^0[789][0-9]{9}$/</code>. Purchase endpoints lock the wallet row with <code>FOR UPDATE</code> and refund atomically on any provider failure.
+</div>
+    <div class="pager"><a href="./01-authentication.html">&larr; Step 1: Authentication &amp; Dual Security</a><a href="./03-wallet-balance.html">Step 3: View Wallet Balance &amp; Account &rarr;</a></div>
+  </main>
+</div>
+</body>
+</html>

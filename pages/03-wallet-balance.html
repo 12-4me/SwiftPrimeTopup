@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 3: View Wallet Balance & Account — SwiftPrime Topup REST API</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-brand" href="../index.html">SwiftPrime API Docs</a>
+    <a class="sb-link" href="./01-authentication.html">Step 1: Authentication &amp; Dual Security</a>
+<a class="sb-link" href="./02-errors-and-rules.html">Step 2: HTTP Status Codes &amp; Validation Rules</a>
+<a class="sb-link active" href="./03-wallet-balance.html">Step 3: View Wallet Balance &amp; Account</a>
+<a class="sb-link" href="./04-networks.html">Step 4: List Active Telecom Networks</a>
+<a class="sb-link" href="./05-data-pricing.html">Step 5: View Platform Data Pricing</a>
+<a class="sb-link" href="./06-buy-data.html">Step 6: Purchase Data Bundle</a>
+<a class="sb-link" href="./07-buy-airtime.html">Step 7: Purchase Airtime Recharge</a>
+<a class="sb-link" href="./08-transactions.html">Step 8: View Transactions &amp; Single Status</a>
+<a class="sb-link" href="./09-webhooks.html">Step 9: Webhook Setup, Testing &amp; Verification</a>
+<a class="sb-link" href="./10-code-examples.html">Step 10: Complete Integration &amp; Webhook Code Examples</a>
+
+    <div class="sb-sep"></div>
+    <a class="sb-link" href="../SwiftPrime-Topup-API-Documentation.pdf">Download Complete PDF</a>
+    <a class="sb-link" href="../openapi.yaml">OpenAPI 3.0 Spec</a>
+    <a class="sb-link" href="../postman_collection.json">Postman Collection</a>
+  </aside>
+  <main class="doc-card">
+    <span class="step-pill">Step 3 of 10</span>
+<h1 class="page-title">View Wallet Balance &amp; Account</h1>
+<div class="ep-bar">
+  <span class="method m-any">GET | POST</span>
+  <span class="ep-path">/api/balance</span>
+  <span style="color:var(--muted);font-size:12px;">Aliases: <code>/api/wallet</code>, <code>/api/user/wallet</code></span>
+</div>
+<p>Retrieves the authenticated user's live NGN wallet balance, profile identifiers, account status, and whether an outbound webhook URL is configured.</p>
+
+<div class="col-box">
+  <h4>Example cURL Request</h4>
+  <pre>curl -X GET https://swiftprimetopup.name.ng/api/balance \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "X-TRANSACTION-PIN: 1234"</pre>
+</div>
+
+<div class="two-col">
+  <div class="col-box">
+    <h4>Success Response (<span class="badge-status st-ok">200 OK</span>)</h4>
+    <pre>{
+  "status": "success",
+  "message": "Wallet balance retrieved successfully",
+  "data": {
+    "username": "merchant_user",
+    "email": "developer@example.com",
+    "phone": "08012345678",
+    "wallet_balance": "25450.00",
+    "currency": "NGN",
+    "account_status": "active",
+    "webhook_configured": true,
+    "webhook_url": "https://merchant.example.com/webhooks/swiftprime"
+  }
+}</pre>
+  </div>
+  <div class="col-box">
+    <h4>Error Response (<span class="badge-status st-err">401</span> / <span class="badge-status st-warn">403</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Unauthorized: Invalid or deactivated API key."
+}</pre>
+    <h4>Missing PIN (<span class="badge-status st-err">401</span>)</h4>
+    <pre>{
+  "status": "error",
+  "message": "Unauthorized: Missing transaction PIN. Provide via X-TRANSACTION-PIN header, transaction_pin, or pin parameter."
+}</pre>
+  </div>
+</div>
+    <div class="pager"><a href="./02-errors-and-rules.html">&larr; Step 2: HTTP Status Codes &amp; Validation Rules</a><a href="./04-networks.html">Step 4: List Active Telecom Networks &rarr;</a></div>
+  </main>
+</div>
+</body>
+</html>

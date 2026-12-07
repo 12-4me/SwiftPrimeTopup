@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwiftPrime Topup REST API Documentation</title>
+<link rel="stylesheet" href="./assets/docs.css">
+</head>
+<body>
+<div class="layout single">
+  <header class="hero">
+    <span class="hero-badge">Developer API Portal &bull; v1.0</span>
+    <h1>SwiftPrime Topup REST API Documentation</h1>
+    <p>Step-by-step developer documentation organized into separate pages for authentication, error handling, wallet balance, networks, platform data pricing, fulfillment, transactions, and signed webhooks.</p>
+    <div class="hero-meta">
+      <div class="meta-box"><small>Base URL</small><strong>https://swiftprimetopup.name.ng</strong></div>
+      <div class="meta-box"><small>Authentication</small><strong>API Key + 4–6 Digit PIN</strong></div>
+      <div class="meta-box"><small>Format &amp; Currency</small><strong>NGN &bull; JSON</strong></div>
+      <div class="meta-box"><small>Artifacts</small><strong>PDF &bull; OpenAPI 3.0 &bull; Postman</strong></div>
+    </div>
+  </header>
+
+  <div class="callout" style="margin-bottom:18px;">
+    <strong>Downloads:</strong>
+    <a href="./SwiftPrime-Topup-API-Documentation.pdf">Full PDF Guide (11 Dedicated Pages)</a> &bull;
+    <a href="./openapi.yaml">openapi.yaml</a> &bull;
+    <a href="./postman_collection.json">postman_collection.json</a>
+  </div>
+
+  <div class="step-card-grid">
+    <a class="step-link-card" href="./pages/01-authentication.html"><small>Step 1</small><strong>Authentication &amp; Dual Security</strong><span>Pass API Key + 4–6 digit Transaction PIN &amp; CORS preflight.</span></a>
+<a class="step-link-card" href="./pages/02-errors-and-rules.html"><small>Step 2</small><strong>HTTP Status Codes &amp; Validation Rules</strong><span>Complete HTTP error map, phone normalization, and wallet refund safety.</span></a>
+<a class="step-link-card" href="./pages/03-wallet-balance.html"><small>Step 3</small><strong>View Wallet Balance &amp; Account</strong><span>Check NGN balance, account status, and webhook status via GET|POST /api/balance.</span></a>
+<a class="step-link-card" href="./pages/04-networks.html"><small>Step 4</small><strong>List Active Telecom Networks</strong><span>Fetch active network IDs and airtime limits via GET|POST /api/networks.</span></a>
+<a class="step-link-card" href="./pages/05-data-pricing.html"><small>Step 5</small><strong>View Platform Data Pricing</strong><span>Fetch active data plans with SwiftPrime retail pricing via /api/data/pricing.</span></a>
+<a class="step-link-card" href="./pages/06-buy-data.html"><small>Step 6</small><strong>Purchase Data Bundle</strong><span>Execute data fulfillment with auto-refund protection via POST /api/data/buy.</span></a>
+<a class="step-link-card" href="./pages/07-buy-airtime.html"><small>Step 7</small><strong>Purchase Airtime Recharge</strong><span>Instant airtime top-up (₦50–₦50,000) with auto-refund via POST /api/airtime/buy.</span></a>
+<a class="step-link-card" href="./pages/08-transactions.html"><small>Step 8</small><strong>View Transactions &amp; Single Status</strong><span>Filter paginated history via /api/transactions or query /api/transaction/{ref}.</span></a>
+<a class="step-link-card" href="./pages/09-webhooks.html"><small>Step 9</small><strong>Webhook Setup, Testing &amp; Verification</strong><span>Configure webhook URL, test signed delivery, and verify X-SwiftPrime-Signature.</span></a>
+<a class="step-link-card" href="./pages/10-code-examples.html"><small>Step 10</small><strong>Complete Integration &amp; Webhook Code Examples</strong><span>Ready-to-use PHP, Node.js, cURL, and Python snippets.</span></a>
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 5: View Platform Data Pricing — SwiftPrime Topup REST API</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-brand" href="../index.html">SwiftPrime API Docs</a>
+    <a class="sb-link" href="./01-authentication.html">Step 1: Authentication &amp; Dual Security</a>
+<a class="sb-link" href="./02-errors-and-rules.html">Step 2: HTTP Status Codes &amp; Validation Rules</a>
+<a class="sb-link" href="./03-wallet-balance.html">Step 3: View Wallet Balance &amp; Account</a>
+<a class="sb-link" href="./04-networks.html">Step 4: List Active Telecom Networks</a>
+<a class="sb-link active" href="./05-data-pricing.html">Step 5: View Platform Data Pricing</a>
+<a class="sb-link" href="./06-buy-data.html">Step 6: Purchase Data Bundle</a>
+<a class="sb-link" href="./07-buy-airtime.html">Step 7: Purchase Airtime Recharge</a>
+<a class="sb-link" href="./08-transactions.html">Step 8: View Transactions &amp; Single Status</a>
+<a class="sb-link" href="./09-webhooks.html">Step 9: Webhook Setup, Testing &amp; Verification</a>
+<a class="sb-link" href="./10-code-examples.html">Step 10: Complete Integration &amp; Webhook Code Examples</a>
+
+    <div class="sb-sep"></div>
+    <a class="sb-link" href="../SwiftPrime-Topup-API-Documentation.pdf">Download Complete PDF</a>
+    <a class="sb-link" href="../openapi.yaml">OpenAPI 3.0 Spec</a>
+    <a class="sb-link" href="../postman_collection.json">Postman Collection</a>
+  </aside>
+  <main class="doc-card">
+    <span class="step-pill">Step 5 of 10</span>
+<h1 class="page-title">View Platform Data Pricing</h1>
+<div class="ep-bar">
+  <span class="method m-any">GET | POST</span>
+  <span class="ep-path">/api/data/pricing</span>
+  <span style="color:var(--muted);font-size:12px;">Alias: <code>/api/data/plans</code></span>
+</div>
+<p>Returns active data plans strictly using <strong>SwiftPrime's platform retail pricing</strong> (<code>pricing_source: "platform"</code>). Internal provider names and wholesale prices are never exposed.</p>
+
+<table>
+  <thead><tr><th>Filter Parameter</th><th>Type</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>network_id</code></td><td>integer</td><td>Filter by network ID (e.g. <code>1</code>)</td></tr>
+    <tr><td><code>network</code></td><td>string</td><td>Filter by lowercase network code (<code>mtn</code>, <code>glo</code>, <code>airtel</code>)</td></tr>
+    <tr><td><code>plan_type</code> / <code>type</code></td><td>string</td><td>Filter by plan category (<code>SME</code>, <code>CG</code>, <code>Direct</code>, <code>AWUF</code>, <code>Gifting</code>, <code>FibreX</code>, <code>Social</code>)</td></tr>
+  </tbody>
+</table>
+
+<div class="two-col">
+  <div class="col-box">
+    <h4>Example Filtered Request</h4>
+    <pre>curl -X GET "https://swiftprimetopup.name.ng/api/data/pricing?network=mtn&amp;plan_type=SME" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "X-TRANSACTION-PIN: 1234"</pre>
+  </div>
+  <div class="col-box">
+    <h4>Success Response (<span class="badge-status st-ok">200 OK</span>)</h4>
+    <pre>{
+  "status": "success",
+  "pricing_source": "platform",
+  "count": 1,
+  "data": [
+    {
+      "plan_id": 14,
+      "network_id": 1,
+      "network_name": "MTN",
+      "plan_name": "1GB",
+      "plan_type": "SME",
+      "price": "311.00",
+      "currency": "NGN",
+      "validity": "30 Days",
+      "status": "active"
+    }
+  ]
+}</pre>
+  </div>
+</div>
+    <div class="pager"><a href="./04-networks.html">&larr; Step 4: List Active Telecom Networks</a><a href="./06-buy-data.html">Step 6: Purchase Data Bundle &rarr;</a></div>
+  </main>
+</div>
+</body>
+</html>
